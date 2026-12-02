@@ -636,3 +636,29 @@ select.t-in { max-width: 170px; }
 .strahl .s-line i { display: block; height: 16px; width: 3px; background: var(--text); margin: -9px auto 0; }
 .t-result h2 { font-size: 2rem; }
 .t-weak { text-align: left; }
+
+/* ---------- Musik: Notenlehre-Test ---------- */
+.option.sel { border-color: var(--accent); background: #efeaff; }
+.option svg.staff, .option svg.note-value { margin: 0; }
+.mu-q .options .option { justify-content: flex-start; }
+.big-staff { max-width: 560px; }
+.option .big-staff { max-width: 200px; }
+.option .note-value { width: 70px; }
+.big-staff.tap { cursor: pointer; touch-action: manipulation; }
+.big-staff .hit:hover { fill: rgba(108, 92, 231, 0.12); }
+.staff.mini { width: 90px; margin: 0; }
+.lz-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.lz-list li { display: flex; gap: 6px; align-items: baseline; }
+.bars-row { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; background: #fff; border-radius: 12px; padding: 8px 6px; margin: 8px 0; }
+.bars-row .tok { width: 50px; height: 90px; }
+.bars-time { display: flex; flex-direction: column; font: 900 1.8rem/1 serif; color: #1b1b3a; margin-right: 6px; }
+.bars-time.big { font-size: 2.6rem; align-items: center; margin: 8px auto; }
+.gap { width: 32px; height: 90px; border: 0; background: transparent; position: relative; cursor: pointer; padding: 0; }
+.gap::after { content: ""; position: absolute; left: 15px; top: 14px; bottom: 14px; border-left: 2px dashed #c9c3e8; }
+.gap.on::after { border-left: 3px solid #1b1b3a; }
+.gap.ok::after { border-left-color: #12a37a; }
+.gap.miss::after { border-left: 3px dashed #e0a100; }
+.gap.bad::after { border-left-color: #e5484d; }
+.end-bar { width: 10px; height: 62px; border-left: 2px solid #1b1b3a; border-right: 5px solid #1b1b3a; margin-left: 4px; }
+.mt-q.bad { border-left: 5px solid var(--bad); }
+.mt-q.ok { border-left: 5px solid var(--good); }

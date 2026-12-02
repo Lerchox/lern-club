@@ -15,7 +15,7 @@
     onboarded: false,
     profile: { name: "", mascot: "🦘", color: COLORS[0], appName: "Lern-Club", skin: "rookie" },
     school: { weeks: {} },
-    music: { level: 1, stats: {}, instrument: "piano" },
+    music: { level: 1, stats: {}, instrument: "piano", tests: [], testDraft: null },
     myWhyHistory: [],
     lastBackup: null,
     lang: "de",
@@ -1822,6 +1822,12 @@
 
     P("## Musik (mCheck)");
     P(`- gewählte Stufe: ${S.music.level} · ${Object.entries(S.music.stats).map(([k, v]) => `${k} ${v.ok}/${v.total}`).join(" · ") || "noch nichts geübt"}`);
+    const muT = S.music.tests || [];
+    if (muT.length) {
+      P(`- Notenlehre-Tests: ${muT.slice(-5).map((x) => `${x.d}: ${x.pts}/${x.max} P., Note ${x.note}`).join(" · ")}`);
+      const lz = muT.slice(-1)[0].lz;
+      P(`- Lernziele im letzten Test: ${Object.entries(lz).map(([k, v]) => `LZ${k} ${v[0]}/${v[1]}`).join(" · ")}`);
+    }
     const muLog = S.log.filter((l) => l.area.startsWith("musik-"));
     if (muLog.length) P(`- Fehler nach Bereich: ${top(cnt(muLog, (l) => l.area)).map(([k, v]) => `${k} ${v}×`).join(" · ")}`);
     P();
@@ -2149,6 +2155,8 @@
       <a class="back" href="#/learn">← ${t("back")}</a>
       <h1>🎵 ${t("mu.title")}</h1>
       <p class="sub">${t("mu.intro")}</p>
+      <a class="btn primary big" href="#/musik/test">📝 ${S.music.testDraft && !S.music.testDraft.done ? "Notenlehre-Test weitermachen" : "Notenlehre-Test (Prüfung)"}</a>
+      ${(S.music.tests || []).length ? `<p class="fine center">Letzter Test: ${S.music.tests.slice(-1)[0].pts} von ${S.music.tests.slice(-1)[0].max} Punkten, Note ${S.music.tests.slice(-1)[0].note}</p>` : ""}
       <h2>${t("mu.level")}</h2>
       <div class="seg" id="mu-level">${[1, 2, 3].map((n) => `<button class="${lv === n ? "sel" : ""}" data-l="${n}">${t("mu.stufe", { n })}</button>`).join("")}</div>
       <p class="fine">${t("mu.more")}</p>
@@ -2176,6 +2184,120 @@
       ${[1, 2, 3].filter((n) => n <= lv).map((n) => `<h2>${t("mu.stufe", { n })}</h2>
         <section class="card"><table class="table terms">${MUSIK.TERMS.filter((x) => x.st === n).map((x) =>
           `<tr><td><b>${esc(x.t)}</b></td><td>${esc(L(x))}</td></tr>`).join("")}</table></section>`).join("")}`;
+  });
+
+  // ---------- Musik: Notenlehre-Test (Lernziele, auf Deutsch) ----------
+  function gradeMuTest(T) {
+    const ok = T.qs.map((q, i) => MUSIK_TEST.check(q, T.ans[i]));
+    const lz = {};
+    T.qs.forEach((q, i) => { const r = (lz[q.lz] = lz[q.lz] || [0, 0]); r[1]++; if (ok[i]) r[0]++; });
+    const pts = ok.filter(Boolean).length;
+    return { ok, lz, pts, note: Math.round((1 + (5 * pts) / T.qs.length) * 4) / 4 };
+  }
+  const muTestFig = (q, a, mode) => {
+    if (q.kind === "place") {
+      const notes = [];
+      if (mode === "check") {
+        if (a != null && a !== q.s) notes.push({ s: a, color: "#e5484d", stem: null, x: 150 });
+        notes.push({ s: q.s, color: "#12a37a", stem: null, x: a != null && a !== q.s ? 230 : 190 });
+      } else if (a != null) notes.push({ s: a, stem: null });
+      return MUSIK_TEST.staff({ notes, hit: mode !== "check" });
+    }
+    if (q.kind === "bars") return MUSIK_TEST.barsHtml(q, a, mode);
+    return q.fig || "";
+  };
+  const muOpt = (o) => (typeof o === "string" ? esc(o) : o.h);
+
+  route("/musik/test", () => {
+    let T = S.music.testDraft;
+    const last = (S.music.tests || []).slice(-1)[0];
+    if (!T) {
+      view.innerHTML = `
+        <a class="back" href="#/musik">← ${t("back")}</a>
+        <h1>📝 Notenlehre-Test</h1>
+        <p>Dieser Test prüft genau die Lernziele für die Prüfung (Notenlehre S. 6 bis 29). Er hat ${MUSIK_TEST.make().max} Aufgaben und wird jedes Mal neu gemischt.
+          Du bekommst erst am Schluss die Korrektur, wie bei einer richtigen Prüfung.</p>
+        <section class="card"><h2>🎯 Lernziele</h2>
+          <ul class="lz-list">${MUSIK_TEST.GOALS.map((g) => {
+            const r = last && last.lz[g.n];
+            const mark = !r ? "⬜" : r[0] === r[1] ? "✅" : r[0] ? "🔶" : "❌";
+            return `<li><span>${mark}</span><b>${g.n}.</b> ${esc(g.t)} <small class="fine">(${g.p})</small></li>`;
+          }).join("")}</ul>
+          ${last ? `<p class="fine">✅ / 🔶 / ❌ = Ergebnis im letzten Test (${last.d}: ${last.pts} von ${last.max}, Note ${last.note})</p>` : ""}
+        </section>
+        <button class="btn primary big" id="mt-start">▶ Test starten</button>`;
+      $("#mt-start").onclick = () => { S.music.testDraft = { ...MUSIK_TEST.make(), ans: [], i: 0, done: false }; save(); render(); };
+      return;
+    }
+    if (T.done) {
+      const r = gradeMuTest(T);
+      const weak = MUSIK_TEST.GOALS.filter((g) => r.lz[g.n] && r.lz[g.n][0] < r.lz[g.n][1]);
+      view.innerHTML = `
+        <a class="back" href="#/musik">← ${t("back")}</a>
+        <h1>📝 Notenlehre-Test</h1>
+        <section class="card center t-result">
+          <p class="punch">${r.pts} von ${T.qs.length} Punkten</p>
+          <h2>Probenote ${r.note.toFixed(2).replace(/0$/, "")}</h2>
+          ${weak.length ? `<p><b>Das üben wir noch:</b></p><ul class="t-weak">${weak.map((g) => `<li>Lernziel ${g.n}: ${esc(g.t)} <small>(${g.p}, ${r.lz[g.n][0]} von ${r.lz[g.n][1]} richtig)</small></li>`).join("")}</ul>` : `<p>🏆 Alle Lernziele sitzen!</p>`}
+        </section>
+        <h2>🎯 Lernziele</h2>
+        <section class="card"><ul class="lz-list">${MUSIK_TEST.GOALS.map((g) => { const x = r.lz[g.n]; return `<li><span>${x[0] === x[1] ? "✅" : x[0] ? "🔶" : "❌"}</span><b>${g.n}.</b> ${esc(g.t)} <small class="fine">${x[0]}/${x[1]}</small></li>`; }).join("")}</ul></section>
+        <h2>${weak.length ? "🔍 Korrektur" : "🔍 Alle Aufgaben"}</h2>
+        ${T.qs.map((q, i) => `
+          <section class="card mt-q ${r.ok[i] ? "ok" : "bad"}">
+            <div class="row"><b>${r.ok[i] ? "✅" : "❌"} ${i + 1}. ${esc(q.q)}</b><span class="pill">LZ ${q.lz}</span></div>
+            ${muTestFig(q, T.ans[i], "check")}
+            ${q.kind === "choice" ? `<div class="options">${q.opts.map((o, j) => `<div class="option ${j === q.answer ? "right" : j === T.ans[i] ? "wrong" : ""}">${muOpt(o)}</div>`).join("")}</div>` : ""}
+            ${q.kind === "place" && !r.ok[i] ? `<p class="fine">Grün = richtig${T.ans[i] != null ? ", rot = deine Antwort (" + MUSIK_TEST.lineLabel(T.ans[i]) + ")" : ""}.</p>` : ""}
+            ${q.kind === "bars" && !r.ok[i] ? `<p class="fine">Grün = richtig gesetzt, gelb = fehlt, rot = zu viel.</p>` : ""}
+            <div class="explain"><p>💡 ${esc(q.x)}</p></div>
+          </section>`).join("")}
+        <button class="btn primary big" id="mt-new">🔁 Neuen Test machen</button>
+        <a class="btn ghost" href="#/musik">${t("done")}</a>`;
+      $("#mt-new").onclick = () => { S.music.testDraft = null; save(); render(); };
+      return;
+    }
+    const i = T.i, q = T.qs[i], a = T.ans[i];
+    const answered = (x) => x != null;
+    view.innerHTML = `
+      <a class="back" href="#/musik">← ${t("back")}</a>
+      <div class="row"><b>📝 ${i + 1} / ${T.qs.length}</b><span class="pill">Lernziel ${q.lz}</span></div>
+      <div class="bar"><div style="width:${Math.round((T.ans.filter(answered).length / T.qs.length) * 100)}%"></div></div>
+      <section class="card center mu-q">
+        <p class="question">${esc(q.q)}</p>
+        ${muTestFig(q, a, "edit")}
+        ${q.kind === "choice" ? `<div class="options">${q.opts.map((o, j) => `<button class="option ${a === j ? "sel" : ""}" data-j="${j}"><b>${LETTERS[j]}</b> ${muOpt(o)}</button>`).join("")}</div>` : ""}
+        ${q.kind === "place" ? `<p class="fine">Tippe auf eine Linie oder in einen Zwischenraum. Du kannst die Note verschieben, indem du nochmals tippst.</p>` : ""}
+        ${q.kind === "bars" ? `<p class="fine">Nochmals tippen nimmt den Strich wieder weg. Der Schlussstrich am Ende ist schon da.</p>` : ""}
+      </section>
+      <div class="row">
+        ${i > 0 ? `<button class="btn ghost" id="mt-prev">← Zurück</button>` : "<span></span>"}
+        ${i < T.qs.length - 1 ? `<button class="btn primary" id="mt-next">Weiter →</button>` : `<button class="btn primary" id="mt-submit">✔️ Test abgeben</button>`}
+      </div>
+      <button class="btn ghost small" id="mt-quit">Test abbrechen</button>`;
+    const set = (v) => { T.ans[i] = v; save(); render(); };
+    $$(".option[data-j]").forEach((b) => (b.onclick = () => set(Number(b.dataset.j))));
+    $$(".hit").forEach((h) => (h.onclick = () => set(Number(h.dataset.s))));
+    $$(".gap").forEach((g) => (g.onclick = () => {
+      const s = new Set(T.ans[i] || []), n = Number(g.dataset.g);
+      s.has(n) ? s.delete(n) : s.add(n);
+      set([...s].sort((x, y) => x - y));
+    }));
+    if ($("#mt-prev")) $("#mt-prev").onclick = () => { T.i--; save(); render(); };
+    if ($("#mt-next")) $("#mt-next").onclick = () => { T.i++; save(); render(); window.scrollTo(0, 0); };
+    $("#mt-quit").onclick = () => { if (confirm("Test abbrechen? Deine Antworten gehen verloren.")) { S.music.testDraft = null; save(); location.hash = "#/musik"; } };
+    if ($("#mt-submit")) $("#mt-submit").onclick = () => {
+      const empty = T.qs.filter((qq, k) => qq.kind !== "bars" && T.ans[k] == null).length;
+      if (empty && !confirm(`Noch ${empty} Aufgaben ohne Antwort. Trotzdem abgeben?`)) return;
+      T.done = true;
+      const r = gradeMuTest(T);
+      S.music.tests = (S.music.tests || []).concat([{ d: dayKey(), pts: r.pts, max: T.qs.length, note: r.note, lz: r.lz }]).slice(-20);
+      T.qs.forEach((qq, k) => { if (!r.ok[k]) logMistake("musik-notenlehre", "Lernziel " + qq.lz + ": " + qq.q, "", ""); });
+      const stars = award(r.pts, true);
+      save(); toast(`+${stars} ⭐`);
+      if (r.note >= 5.5) burst("🎼");
+      render(); window.scrollTo(0, 0);
+    };
   });
 
   route("/musik/quiz", () => {
