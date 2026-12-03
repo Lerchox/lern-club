@@ -662,3 +662,29 @@ select.t-in { max-width: 170px; }
 .end-bar { width: 10px; height: 62px; border-left: 2px solid #1b1b3a; border-right: 5px solid #1b1b3a; margin-left: 4px; }
 .mt-q.bad { border-left: 5px solid var(--bad); }
 .mt-q.ok { border-left: 5px solid var(--good); }
+
+/* ---------- Frases idiomáticas: Lückendialog mit Wolke ---------- */
+.fr-chat { display: grid; gap: 10px; margin: 12px 0; }
+.fr-line { display: flex; gap: 8px; align-items: flex-start; max-width: 94%; }
+.fr-line.r { flex-direction: row-reverse; justify-self: end; }
+.fr-who { font-size: 1.7rem; line-height: 1.3; }
+.fr-line p { margin: 0; padding: 10px 14px; border-radius: 16px; background: #fff; color: var(--text); line-height: 1.95; }
+.fr-line.r p { background: #fff6d1; }
+.fr-gap { min-width: 92px; height: 32px; padding: 0 10px; border: 2px dashed var(--accent); border-radius: 10px; background: #f0edff;
+  color: var(--accent); line-height: 1; vertical-align: middle; cursor: pointer; touch-action: manipulation; }
+.fr-gap.over { background: var(--cta); border-style: solid; transform: scale(1.08); }
+.fr-gap.bad { border-color: var(--bad); background: #fdeaea; animation: shake 0.4s; }
+.fr-done { color: #007a5a; background: #e3f8f0; border-radius: 8px; padding: 2px 6px; }
+.fr-cloud { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px); z-index: 5; padding: 12px 14px 14px;
+  background: #eaf6ff; border: 3px solid #fff; border-radius: 34px; box-shadow: 0 8px 28px rgba(10, 8, 60, 0.45); color: var(--text); }
+.fr-mean { min-height: 2.6em; font-size: 0.85rem; line-height: 1.3; text-align: center; margin-bottom: 8px; }
+.fr-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.fr-chip { padding: 8px 12px; border: 2px solid #b9d9f2; border-radius: 999px; background: #fff; color: var(--text); font-size: 0.92rem; font-weight: 700;
+  line-height: 1.15; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.fr-chip.on { border-color: var(--cta-dark); background: var(--cta); }
+.fr-chip.away { opacity: 0.25; }
+.fr-ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -50%) rotate(-2deg); background: var(--cta); border-color: var(--cta-dark); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); }
+.fr-list p { margin: 0.7em 0; }
+@media (max-width: 480px) { .fr-chips { gap: 6px; } .fr-chip { font-size: 0.8rem; padding: 7px 9px; } .fr-mean { font-size: 0.78rem; } .fr-cloud { border-radius: 24px; padding: 8px; } }
+/* Meldung oben zeigen, damit sie die Wolke nicht verdeckt */
+body:has(.fr-cloud) .toast { bottom: auto; top: calc(64px + env(safe-area-inset-top)); pointer-events: none; }

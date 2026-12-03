@@ -44,6 +44,7 @@ Daran hängen Fortschritt, Punkte und das Geschriebene des Kindes.
 | Club-Kapitel | `data/kapitel.js` | neue Frage in einem Kapitel (`id` wie `t28`, `r18`), **richtige Antwort immer zuerst**, mit Erklärung `x`; oder ein ganz neues Kapitel mit neuer `id` (erscheint mit NEU!) |
 | Sprüche | `data/sprueche.js` | neuer Spruch mit `id` (Wort wie `fliegen`) in allen drei Sprachen |
 | Español | `data/spanisch.js` | neues Thema in `ES_VOCAB`, neue Regel in `ES_RULES`, Akzentwörter in `ES_ACCENT` |
+| Frases idiomáticas | `data/frases.js` | neuer Dialog mit eigener `id`; Redewendung im Text in `{…}` setzen und unter `p` erklären |
 | Karten-Quiz | `tools/build_karten.py` | siehe unten |
 | Mathe · Item-Shop | `data/mathe.js` | neues Item in `ITEMS` (Emoji, Preisspanne, Namen in drei Sprachen); Aufgaben werden erzeugt |
 | Mathe-Probetest | `data/mathe-test.js` | 10 Aufgabentypen im Stil der Schulprüfung, Zahlen werden jedes Mal neu erzeugt; neue Aufgabe = neuer Block in `make()` |

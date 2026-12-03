@@ -1,0 +1,177 @@
+/*
+ * Frases idiomáticas: Dialoge mit Lücken (Basis: Venezuela).
+ *
+ * lines: [Sprecher, Text]. Was in {…} steht, wird zur Lücke und kommt als Kärtchen in die Wolke.
+ * p:     Erklärung zu jedem Kärtchen (Schlüssel = genau der Text in {…}):
+ *        [Grundform, wörtlich auf Deutsch (oder ""), Bedeutung de, en, es]
+ * Pro Dialog darf jedes Kärtchen nur einmal vorkommen. ids nie ändern.
+ */
+window.FRASES = [
+  {
+    id: "fiesta1", icon: "🎂", who: { P: "👨", H: "👦" },
+    title: { de: "Die Geburtstagsfeier 1: Wen laden wir ein?", en: "The birthday party 1: Who do we invite?", es: "La fiesta 1: ¿A quién invitamos?" },
+    lines: [
+      ["P", "Hijo, ¿vas a invitar a Fulanito a tu cumpleaños?"],
+      ["H", "No, papá, ¡qué va! Ese niño es {Eneas}. Ese no escucha y hace lo que le plazca."],
+      ["P", "¿Y a Fulanita?"],
+      ["H", "Ay, no sé. Ella es divertida, pero es {de armas tomar}. Esa luego se trepa en los árboles y en las lianas del bosque como si nada le diera miedo, y no hay quien la baje después. Qué raro que a los padres todavía no les haya dado un {patatús}."],
+      ["P", "Esperemos que el día de la fiesta haya buen tiempo."],
+      ["H", "Sí, ojalá que no caiga un {palo de agua}."],
+      ["P", "¿Y qué es de Menganito? ¿Lo invitamos?"],
+      ["H", "Él me {jala mecate} {cada dos por tres} para que lo invite, pero yo no le {paro bola}. Además, acuérdate de lo que hizo las veces pasadas: me pegaba tiritas de tirro en la espalda con frases como «soy gafo», y cuando yo se lo reprochaba, le decía a su mamá que él no fue. Siempre {lanza la piedra y esconde la mano}. Hace todo tipo de maldad y luego se hace la {mosquita muerta}."],
+    ],
+    p: {
+      "Eneas": ["ser Eneas", "", "Nicht zuhören und immer tun, was man will.", "To never listen and always do as you please.", "No escuchar y hacer siempre lo que uno quiere."],
+      "de armas tomar": ["ser de armas tomar", "jemand sein, der zu den Waffen greift", "Mutig und wild sein, sich alles trauen.", "To be bold and fierce, afraid of nothing.", "Ser muy atrevido y no tenerle miedo a nada."],
+      "patatús": ["darle a uno un patatús", "", "Vor Schreck fast umfallen.", "To nearly faint from shock.", "Casi desmayarse del susto."],
+      "palo de agua": ["caer un palo de agua", "ein Stock aus Wasser fällt", "Ein heftiger Regenguss.", "A heavy downpour.", "Una lluvia muy fuerte."],
+      "jala mecate": ["jalar mecate", "am Seil ziehen", "Sich einschmeicheln, schleimen.", "To suck up to someone.", "Adular a alguien para conseguir algo."],
+      "cada dos por tres": ["cada dos por tres", "jedes Zwei mal Drei", "Dauernd, alle paar Minuten.", "All the time, every five minutes.", "Muy a menudo, a cada rato."],
+      "paro bola": ["pararle bola a alguien", "jemandem den Ball anhalten", "Jemanden beachten.", "To pay attention to someone.", "Hacerle caso a alguien."],
+      "lanza la piedra y esconde la mano": ["lanzar la piedra y esconder la mano", "den Stein werfen und die Hand verstecken", "Etwas anstellen und dann so tun, als wäre man es nicht gewesen.", "To do something bad and then deny it was you.", "Hacer algo malo y después decir que uno no fue."],
+      "mosquita muerta": ["hacerse la mosquita muerta", "sich als totes Fliegchen ausgeben", "Ganz brav und unschuldig tun.", "To act all sweet and innocent.", "Fingir que uno es muy bueno e inocente."],
+    },
+  },
+  {
+    id: "fiesta2", icon: "🚗", who: { P: "👨", H: "👦" },
+    title: { de: "Die Geburtstagsfeier 2: Wer wohnt wo?", en: "The birthday party 2: Who lives where?", es: "La fiesta 2: ¿Quién vive lejos?" },
+    lines: [
+      ["P", "¿Qué hay de Menganita?"],
+      ["H", "Ella vive {botada} de aquí. Pero tal vez le pueda {pedir la cola} a Zutanita, que sí viene a la fiesta en carro. Yo con gusto la invito de nuevo, aunque la vez pasada me {dejó el pelero} y ni avisó de que no venía."],
+      ["P", "Para tu próximo cumpleaños invitaremos solo a gente que viva a {pata'e mingo}, ¿de acuerdo?"],
+      ["H", "¿Me estás {mamando gallo}? ¡Las mejores personas de esta rumba son las que vienen de lejos!"],
+    ],
+    p: {
+      "botada": ["vivir botado", "weggeworfen wohnen", "Sehr weit weg wohnen.", "To live very far away.", "Vivir muy lejos."],
+      "pedir la cola": ["pedir la cola", "", "Fragen, ob man im Auto mitfahren darf.", "To ask for a ride.", "Pedir que alguien lo lleve a uno en su carro."],
+      "dejó el pelero": ["dejar el pelero", "die Haare zurücklassen", "Verschwinden oder gar nicht erst auftauchen.", "To vanish or not show up.", "Irse o no aparecer, sin avisar."],
+      "pata'e mingo": ["estar a pata'e mingo", "beim Fuss vom Mingo (kleine Zielkugel beim Spiel Bolas criollas)", "Ganz in der Nähe.", "Very close by.", "Muy cerca."],
+      "mamando gallo": ["mamar gallo", "", "Jemanden veräppeln, Spass machen.", "To pull someone's leg.", "Hacerle una broma a alguien, burlarse."],
+    },
+  },
+  {
+    id: "fiesta3", icon: "💸", who: { P: "👨", H: "👦" },
+    title: { de: "Die Geburtstagsfeier 3: Das liebe Geld", en: "The birthday party 3: Money, money", es: "La fiesta 3: ¿Y el dinero?" },
+    lines: [
+      ["P", "Créeme, no te estoy {cayendo a coba}, te digo la verdad: organizar estas fiestas con esa gente se hace cada vez más {peludo}."],
+      ["H", "¿Tan difícil es?"],
+      ["P", "Sí, aparte de que cuesta {un ojo de la cara}. Se necesita {billullo} para comprar todo, y nosotros por los momentos nos estamos {comiendo un cable} y ni llegamos a fin de mes. Ya no puedo más: yo estoy que {tiro la toalla}."],
+    ],
+    p: {
+      "cayendo a coba": ["caer a coba", "", "Jemandem Märchen erzählen, anschwindeln.", "To tell someone tall tales.", "Decirle mentiras a alguien."],
+      "peludo": ["ponerse peludo", "haarig werden", "Schwierig, kompliziert.", "Difficult, tricky.", "Difícil, complicado."],
+      "un ojo de la cara": ["costar un ojo de la cara", "ein Auge aus dem Gesicht kosten", "Sehr teuer sein.", "To cost an arm and a leg.", "Ser muy caro."],
+      "billullo": ["el billullo", "", "Geld (wie «Kohle» oder «Stutz»).", "Money (like “cash” or “dough”).", "Dinero."],
+      "comiendo un cable": ["comerse un cable", "ein Kabel essen", "Kein Geld haben, knapp bei Kasse sein.", "To be broke.", "No tener dinero."],
+      "tiro la toalla": ["tirar la toalla", "das Handtuch werfen", "Aufgeben.", "To give up, throw in the towel.", "Rendirse."],
+    },
+  },
+  {
+    id: "fiesta4", icon: "🥭", who: { P: "👨", H: "👦" },
+    title: { de: "Die Geburtstagsfeier 4: Ganz einfach!", en: "The birthday party 4: Easy!", es: "La fiesta 4: ¡Eso es fácil!" },
+    lines: [
+      ["H", "Ay, papá, cálmate, {bájale dos}. Si organizar esta fiesta para ustedes es un {mango bajito}. ¡{Papayita}, pues! Lo que sí me faltan son más amiguitos."],
+      ["P", "¿Me estás {tomando el pelo}? ¡Si tienes tantos amiguitos que ni siquiera sabes {de qué palo ahorcarte}!"],
+      ["H", "Bueno, sí, creo que no logré jugar bien con todos."],
+    ],
+    p: {
+      "bájale dos": ["bajarle dos", "dreh es zwei Stufen runter", "Beruhige dich, übertreib nicht.", "Calm down, take it easy.", "Cálmate, no exageres."],
+      "mango bajito": ["ser un mango bajito", "eine tief hängende Mango sein", "Ganz leicht zu schaffen. Man muss nur zugreifen.", "Very easy, like low-hanging fruit.", "Algo muy fácil de conseguir."],
+      "Papayita": ["ser papayita", "eine kleine Papaya sein", "Kinderleicht!", "Easy-peasy!", "¡Facilísimo!"],
+      "tomando el pelo": ["tomar el pelo", "jemandem das Haar nehmen", "Jemanden auf den Arm nehmen.", "To pull someone's leg.", "Hacerle una broma a alguien."],
+      "de qué palo ahorcarte": ["no saber de qué palo ahorcarse", "", "So viel Auswahl haben, dass man sich nicht entscheiden kann.", "To have so many choices you can't decide.", "Tener tantas opciones que uno no sabe cuál escoger."],
+    },
+  },
+  {
+    id: "fiesta5", icon: "🙈", who: { P: "👨", H: "👦" },
+    title: { de: "Die Geburtstagsfeier 5: Versteckis", en: "The birthday party 5: Hide-and-seek", es: "La fiesta 5: Las escondidas" },
+    lines: [
+      ["P", "¿Qué juego es el que más te ha gustado la vez pasada?"],
+      ["H", "Las escondidas. En ese juego sí que {gozamos un puyero}. A mí no me {cayó la locha} de por qué no lograba ubicar a Perencejo. Se escondió muy bien y logró sorprendernos con su salida repentina. Pero creo que nos supo {caribear}, porque {se encompinchó} con Menganito, quien le {cantó la zona} y le avisó cuándo el camino hacia la meta estaba libre."],
+      ["P", "Bueno, basta de flojera: vamos a dejar de {echar carro}, a ponernos las {pilas} y a ponernos {manos a la obra}. Pero creo que para pagar todo eso vamos a tener que hacer una {vaca}. ¡Que todos los invitados contribuyan con algo!"],
+      ["H", "¡{Diste en el clavo}, papá! ¡Esa es la idea!"],
+    ],
+    p: {
+      "gozamos un puyero": ["gozar un puyero", "einen Haufen Münzen geniessen", "Riesigen Spass haben.", "To have loads of fun.", "Divertirse muchísimo."],
+      "cayó la locha": ["caerle la locha a uno", "die Münze ist gefallen", "Endlich etwas begreifen: Der Groschen fällt.", "To finally get it: the penny drops.", "Entender algo por fin."],
+      "caribear": ["caribear a alguien", "", "Jemanden austricksen.", "To trick someone.", "Engañar a alguien, aprovecharse."],
+      "se encompinchó": ["encompincharse", "", "Sich heimlich mit jemandem verbünden.", "To secretly team up with someone.", "Ponerse de acuerdo en secreto con alguien."],
+      "cantó la zona": ["cantar la zona", "die Zone singen", "Jemandem verraten, wann der richtige Moment ist.", "To tip someone off when the coast is clear.", "Avisarle a alguien cuál es el mejor momento."],
+      "echar carro": ["echar carro", "Auto werfen", "Faulenzen, sich vor der Arbeit drücken.", "To slack off.", "No trabajar, flojear."],
+      "pilas": ["ponerse las pilas", "sich die Batterien einsetzen", "Sich anstrengen, mit voller Energie loslegen.", "To get your act together.", "Empezar a hacer algo con energía."],
+      "manos a la obra": ["ponerse manos a la obra", "Hände ans Werk", "Mit der Arbeit anfangen.", "To get down to work.", "Empezar a trabajar."],
+      "vaca": ["hacer una vaca", "eine Kuh machen", "Geld zusammenlegen.", "To chip in, pool money.", "Juntar dinero entre todos."],
+      "Diste en el clavo": ["dar en el clavo", "auf den Nagel treffen", "Genau das Richtige sagen.", "To hit the nail on the head.", "Decir exactamente lo correcto."],
+    },
+  },
+  {
+    id: "examen", icon: "📐", who: { A: "👧", B: "👦" },
+    title: { de: "Die Matheprüfung", en: "The maths test", es: "El examen de matemáticas" },
+    lines: [
+      ["A", "¿Estudiaste para el examen de matemáticas?"],
+      ["B", "Un poquito. Ayer por la tarde tenía sueño, me eché {un camarón} y me desperté a las nueve de la noche."],
+      ["A", "¡Chamo! Yo sí le eché {pichón} toda la semana: hice todos los ejercicios."],
+      ["B", "¿Y es muy difícil?"],
+      ["A", "La primera parte es {pan comido}, eso lo sabe todo el mundo. Pero cuidado con la última pregunta: ahí la maestra siempre pone una {concha de mango} para que uno se equivoque."],
+      ["B", "Ay, no. Ahora me pongo tan nervioso que seguro me {quedo en blanco} y no me acuerdo de nada."],
+      ["A", "Tranquilo. En el recreo te {echo una mano} y practicamos juntos."],
+      ["B", "¡Gracias! Siempre ayudas a todos. Eres un {pan de Dios}."],
+    ],
+    p: {
+      "un camarón": ["echarse un camarón", "sich eine Krevette hinwerfen", "Ein Nickerchen machen.", "To take a nap.", "Dormir una siesta corta."],
+      "pichón": ["echarle pichón", "", "Sich richtig anstrengen.", "To put in real effort.", "Esforzarse mucho."],
+      "pan comido": ["ser pan comido", "gegessenes Brot sein", "Kinderleicht sein.", "To be a piece of cake.", "Ser muy fácil."],
+      "concha de mango": ["una concha de mango", "eine Mangoschale (auf der man ausrutscht)", "Eine Fangfrage.", "A trick question.", "Una pregunta con trampa."],
+      "quedo en blanco": ["quedarse en blanco", "weiss bleiben", "Ein Blackout haben.", "To have your mind go blank.", "No acordarse de nada de repente."],
+      "echo una mano": ["echar una mano", "eine Hand hinwerfen", "Jemandem helfen.", "To lend a hand.", "Ayudar a alguien."],
+      "pan de Dios": ["ser un pan de Dios", "ein Brot Gottes sein", "Ein herzensguter Mensch sein.", "To be a truly kind person.", "Ser una persona muy buena."],
+    },
+  },
+  {
+    id: "beisbol", icon: "⚾", who: { A: "👦", B: "🧒" },
+    title: { de: "Das Baseballspiel", en: "The baseball game", es: "El juego de béisbol" },
+    lines: [
+      ["A", "¿Viste el juego de béisbol anoche?"],
+      ["B", "¡Claro! Al principio los nuestros estaban {en las nubes}: pensaban en otra cosa y nadie atrapaba la pelota."],
+      ["A", "Y el otro equipo era {un hueso duro de roer}. ¡Nadie le ha ganado este año!"],
+      ["B", "Pero los nuestros corrieron y {sudaron la gota gorda} hasta el final. ¡Y entonces llegó el jonrón!"],
+      ["A", "Yo no lo vi. Mi primo {metió la pata}: se sentó encima del control y apagó la tele justo en ese momento."],
+      ["B", "¡Qué mala suerte! ¿Y te pusiste bravo con él?"],
+      ["A", "Un minuto. Después trajo tequeños calienticos y se me hizo {agua la boca}."],
+      ["B", "Ustedes dos siempre andan juntos."],
+      ["A", "Sí, somos {uña y carne}."],
+    ],
+    p: {
+      "en las nubes": ["estar en las nubes", "in den Wolken sein", "Mit den Gedanken woanders sein.", "To have your head in the clouds.", "Estar distraído."],
+      "un hueso duro de roer": ["ser un hueso duro de roer", "ein hart zu nagender Knochen sein", "Ein schwieriger Gegner: eine harte Nuss.", "A tough nut to crack.", "Ser muy difícil de vencer."],
+      "sudaron la gota gorda": ["sudar la gota gorda", "den dicken Tropfen schwitzen", "Sich gewaltig anstrengen.", "To work your socks off.", "Esforzarse muchísimo."],
+      "metió la pata": ["meter la pata", "die Pfote hineinstecken", "Einen dummen Fehler machen, ins Fettnäpfchen treten.", "To mess up, put your foot in it.", "Cometer un error tonto."],
+      "agua la boca": ["hacérsele a uno agua la boca", "der Mund wird zu Wasser", "Das Wasser läuft einem im Mund zusammen.", "To make your mouth water.", "Tener muchas ganas de comer algo rico."],
+      "uña y carne": ["ser uña y carne", "Nagel und Fleisch sein", "Unzertrennlich sein.", "To be inseparable.", "Ser amigos inseparables."],
+    },
+  },
+  {
+    id: "arepas", icon: "🫓", who: { A: "👵", N: "👧" },
+    title: { de: "Arepas mit der Grossmutter", en: "Arepas with grandma", es: "Arepas con la abuela" },
+    lines: [
+      ["N", "Abuela, ¡tengo tanta hambre que {me comería un caballo}!"],
+      ["A", "Entonces hagamos arepas. Eso es rápido, se hace {en un dos por tres}."],
+      ["N", "¿Quién más viene a comer?"],
+      ["A", "Tu tío, que {habla hasta por los codos}. Cuando empieza a contar algo, no hay quien lo calle."],
+      ["N", "¿Y mi hermano dónde está?"],
+      ["A", "En su cama. {Duerme como un tronco}: ni el despertador lo despierta."],
+      ["N", "¡Ay, abuela! Le eché jugo a la harina en vez de agua, y la sal se cayó al piso."],
+      ["A", "¡Qué desorden! Esta cocina es un {arroz con mango}."],
+      ["N", "¿Estás brava conmigo?"],
+      ["A", "No, mi amor. {Al mal tiempo, buena cara}: nos reímos y empezamos otra vez."],
+    ],
+    p: {
+      "me comería un caballo": ["comerse un caballo", "ich würde ein Pferd essen", "Einen Bärenhunger haben.", "To be so hungry you could eat a horse.", "Tener muchísima hambre."],
+      "en un dos por tres": ["en un dos por tres", "in einem Zwei mal Drei", "Im Nu, blitzschnell. (Nicht verwechseln: «cada dos por tres» heisst dauernd.)", "In no time. (Careful: “cada dos por tres” means all the time.)", "Muy rápido. (Ojo: «cada dos por tres» es muy a menudo.)"],
+      "habla hasta por los codos": ["hablar hasta por los codos", "sogar mit den Ellbogen reden", "Ohne Pause reden.", "To talk non-stop.", "Hablar muchísimo."],
+      "Duerme como un tronco": ["dormir como un tronco", "wie ein Baumstamm schlafen", "Tief und fest schlafen, wie ein Murmeltier.", "To sleep like a log.", "Dormir muy profundamente."],
+      "arroz con mango": ["ser un arroz con mango", "Reis mit Mango sein", "Ein totales Durcheinander.", "A complete mess.", "Un desorden total."],
+      "Al mal tiempo, buena cara": ["al mal tiempo, buena cara", "dem schlechten Wetter ein gutes Gesicht", "Auch wenn es schiefgeht: gute Laune behalten.", "Keep smiling when things go wrong.", "Seguir contento aunque las cosas salgan mal."],
+    },
+  },
+];

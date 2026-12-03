@@ -1,5 +1,5 @@
 /* Service Worker: macht die App offline-fähig. Bei Änderungen VERSION erhöhen. */
-const VERSION = "lernclub-v19";
+const VERSION = "lernclub-v20";
 const FILES = [
   "./",
   "index.html",
@@ -12,6 +12,7 @@ const FILES = [
   "js/i18n-karten.js",
   "js/i18n-mathe.js",
   "js/i18n-kapitel.js",
+  "js/i18n-frases.js",
   "js/notation.js",
   "data/kaenguru.js",
   "data/puzzles.js",
@@ -20,6 +21,7 @@ const FILES = [
   "data/kapitel.js",
   "data/inhalte-es.js",
   "data/spanisch.js",
+  "data/frases.js",
   "data/sprueche.js",
   "data/skins.js",
   "data/musik.js",

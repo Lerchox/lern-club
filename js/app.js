@@ -32,7 +32,7 @@
     ideas: [],
     badges: {},
     counters: { en: 0, es: 0, second: 0 },
-    es: { words: {}, rules: {}, accent: { ok: 0, total: 0 } },
+    es: { words: {}, rules: {}, accent: { ok: 0, total: 0 }, frases: {} },
     idioms: {},
     log: [],
     pin: null,
@@ -185,8 +185,8 @@
     club: { items: () => CLUB.concat(CHAPTERS.map((ch) => ({ id: "k:" + ch.id, ch }))), done: (x) => (x.ch ? chapStats(x.ch).done === x.ch.qs.length : !!S.club[x.id]) },
     sprueche: { items: () => IDIOMS, done: (x) => ((S.idioms[x.id] || {}).ok || 0) >= 3 },
     es: {
-      items: () => ES_VOCAB.map((th) => ({ id: "v:" + th.id, th })).concat(ES_RULES.map((r) => ({ id: "r:" + r.id, r }))),
-      done: (x) => (x.th ? x.th.words.every((w, i) => (S.es.words[x.th.id + ":" + i] || {}).box >= 3) : !!(S.es.rules[x.r.id] && S.es.rules[x.r.id].done)),
+      items: () => ES_VOCAB.map((th) => ({ id: "v:" + th.id, th })).concat(ES_RULES.map((r) => ({ id: "r:" + r.id, r })), FRASES.map((f) => ({ id: "f:" + f.id, f }))),
+      done: (x) => (x.f ? !!S.es.frases[x.f.id] : x.th ? x.th.words.every((w, i) => (S.es.words[x.th.id + ":" + i] || {}).box >= 3) : !!(S.es.rules[x.r.id] && S.es.rules[x.r.id].done)),
     },
     karten: { items: () => Object.keys(MAPS).map((id) => ({ id })), done: (x) => !!(S.geo[x.id] && S.geo[x.id].best) },
   };
@@ -1028,6 +1028,8 @@
           <span class="bar small"><span style="width:${Math.round((st.sure / st.total) * 100)}%"></span></span></span></a>
         <a class="tile" href="#/es/rules"><span class="tile-icon">✍️</span><span><b>${t("es.rules")}${newIds("es", "r:").length ? `<span class="new-tag">${t("new.tag")}</span>` : ""}</b><small>${t("es.rules.sub")}</small>
           <small>✅ ${rulesDone} / ${ES_RULES.length}</small></span></a>
+        <a class="tile" href="#/es/frases"><span class="tile-icon">☁️</span><span><b>${t("fr.title")}${newIds("es", "f:").length ? `<span class="new-tag">${t("new.tag")}</span>` : ""}</b><small>${t("fr.sub")}</small>
+          <small>✅ ${FRASES.filter((f) => S.es.frases[f.id]).length} / ${FRASES.length}</small></span></a>
         <a class="tile" href="#/es/accent"><span class="tile-icon">🕵️</span><span><b>${t("es.accent")}</b><small>${t("es.accent.sub")}</small>
           ${S.es.accent.total ? `<small>🎯 ${S.es.accent.ok} / ${S.es.accent.total}</small>` : ""}</span></a>
       </div>`;
@@ -1226,6 +1228,133 @@
         save();
         const y = window.scrollY; draw(); window.scrollTo(0, y);
       }));
+    }
+    draw();
+  });
+
+  // --- Frases idiomáticas: Dialoge mit Lücken, Kärtchen aus der Wolke ziehen (oder antippen) ---
+  route("/es/frases", () => {
+    const nw = takeNew("es", "f:");
+    view.innerHTML = `
+      <a class="back" href="#/es">← ${t("back")}</a>
+      <h1>☁️ ${t("fr.title")}</h1>
+      <p>${t("fr.intro")}</p>
+      <div class="tiles one">${FRASES.map((d) => {
+        const r = S.es.frases[d.id], n = Object.keys(d.p).length;
+        return `<a class="tile slim" href="#/es/frases/${d.id}"><span class="tile-icon">${d.icon}</span>
+          <span><b>${esc(L(d.title))}${newTag(nw, "f:" + d.id)}</b><small>${r ? `${r.best === n ? "🏆" : "✅"} ${t("fr.best", { a: r.best, b: n })}` : t("fr.count", { n })}</small></span></a>`;
+      }).join("")}</div>
+      <p class="fine">${t("fr.names")}</p>`;
+  });
+
+  route("/es/frases/:id", (id) => {
+    const idx = FRASES.findIndex((x) => x.id === id), d = FRASES[idx];
+    if (!d) return (location.hash = "#/es/frases");
+    const chips = shuffle(Object.keys(d.p)), N = chips.length;
+    const placed = {}, miss = {};
+    let sel = null, bad = null, justDone = false;
+    const mean = (c) => {
+      const [base, lit, de, en, es] = d.p[c];
+      return `<b lang="es">${esc(base)}</b>${lit && S.lang === "de" ? ` <i>(${t("fr.lit")}: ${esc(lit)})</i>` : ""}<br>${esc({ de, en, es }[S.lang] || de)}`;
+    };
+    const lineHtml = (txt) => txt.split(/(\{[^}]+\})/).map((part) => {
+      if (part[0] !== "{") return esc(part);
+      const c = part.slice(1, -1);
+      return placed[c] ? `<b class="fr-done">${esc(c)}</b>` : `<button class="fr-gap${bad === c ? " bad" : ""}" data-c="${esc(c)}" aria-label="${t("fr.gap")}">…</button>`;
+    }).join("");
+
+    function draw() {
+      const left = chips.filter((c) => !placed[c]), y = window.scrollY, next = FRASES[idx + 1];
+      const clean = N - Object.keys(miss).length, speakers = Object.keys(d.who);
+      view.innerHTML = `
+        <a class="back" href="#/es/frases">← ${t("back")}</a>
+        <h1>${d.icon} ${esc(L(d.title))}</h1>
+        ${left.length ? `<p>${t("fr.hint")}</p>` : ""}
+        <div class="fr-chat" lang="es">${d.lines.map(([w, txt]) => `<div class="fr-line${w === speakers[1] ? " r" : ""}"><span class="fr-who">${d.who[w]}</span><p>${lineHtml(txt)}</p></div>`).join("")}</div>
+        ${left.length ? `
+          <div class="fr-cloud" id="fr-cloud">
+            <div class="fr-mean">${sel ? mean(sel) : t("fr.tap")}</div>
+            <div class="fr-chips" lang="es">${left.map((c) => `<button class="fr-chip${sel === c ? " on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+          </div>` : `
+          <section class="card center" id="fr-end"><h2>🎉 ${t("fr.done")}</h2>
+            <p class="punch">${t("fr.result", { a: clean, b: N })}</p><p>${t("fr.roles")}</p>
+            ${next ? `<a class="btn primary big" href="#/es/frases/${next.id}">${next.icon} ${esc(L(next.title))} →</a>` : ""}
+            <button class="btn ghost" id="fr-again">🔁 ${t("fr.again")}</button></section>
+          <h2>📖 ${t("fr.list")}</h2>
+          <section class="card fr-list">${Object.keys(d.p).map((c) => `<p>${miss[c] ? "🔶" : "✅"} ${mean(c)}</p>`).join("")}</section>`}`;
+      window.scrollTo(0, y);
+      $$(".fr-gap").forEach((g) => (g.onclick = () => (sel ? put(sel, g.dataset.c) : toast(t("fr.first")))));
+      $$(".fr-chip").forEach(bindDrag);
+      if ($("#fr-again")) $("#fr-again").onclick = () => render();
+      if (justDone) { justDone = false; $("#fr-end").scrollIntoView({ block: "center" }); }
+    }
+
+    function put(c, gap) {
+      if (c !== gap) {
+        miss[gap] = (miss[gap] || 0) + 1;
+        logMistake("es-frases", d.id, gap, c);
+        bad = gap; draw(); bad = null;
+        return;
+      }
+      placed[c] = true; sel = null;
+      if (!miss[c]) toast(cheer() + " +" + award(1, true) + " ⭐");
+      if (Object.keys(placed).length === N) {
+        const old = S.es.frases[d.id], clean = N - Object.keys(miss).length;
+        S.es.frases[d.id] = { n: (old ? old.n : 0) + 1, best: Math.max(old ? old.best : 0, clean) };
+        if (!old) award(5, false);
+        justDone = true; burst("☁️");
+      }
+      save(); draw();
+    }
+
+    function bindDrag(chip) {
+      const c = chip.dataset.c;
+      let start = null, ghost = null, over = null;
+      const drop = () => { if (ghost) ghost.remove(); if (over) over.classList.remove("over"); ghost = over = start = null; };
+      // Nächste Lücke beim gezogenen Kärtchen (nicht unter der Wolke versteckt)
+      const gapAt = (x, y) => {
+        const top = $("#fr-cloud").getBoundingClientRect().top;
+        let best = null, dist = 45;
+        $$(".fr-gap").forEach((g) => {
+          const r = g.getBoundingClientRect();
+          if (r.top > top) return;
+          const q = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+          if (q < dist) { dist = q; best = g; }
+        });
+        return best;
+      };
+      chip.onpointerdown = (e) => {
+        if (e.button) return;
+        start = { x: e.clientX, y: e.clientY, lift: e.pointerType === "mouse" ? 0 : 30 };
+        chip.setPointerCapture(e.pointerId);
+      };
+      chip.onpointermove = (e) => {
+        if (!start) return;
+        if (!ghost) {
+          if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) return;
+          ghost = chip.cloneNode(true);
+          ghost.className = "fr-chip fr-ghost";
+          document.body.appendChild(ghost);
+          chip.classList.add("away");
+          sel = c;
+          $(".fr-mean").innerHTML = mean(c);
+        }
+        const y = e.clientY - start.lift;
+        ghost.style.left = e.clientX + "px"; ghost.style.top = y + "px";
+        const g = gapAt(e.clientX, y);
+        if (g !== over) { if (over) over.classList.remove("over"); if (g) g.classList.add("over"); over = g; }
+      };
+      chip.onpointerup = () => {
+        if (!start) return;
+        const dragged = !!ghost, gap = over && over.dataset.c;
+        drop();
+        if (!dragged) { sel = sel === c ? null : c; draw(); }
+        else if (gap) put(c, gap);
+        else draw();
+      };
+      chip.onpointercancel = () => { if (start) { drop(); draw(); } };
+      // Tastatur (Enter/Leertaste löst click ohne Zeiger aus)
+      chip.onclick = (e) => { if (e.detail === 0) { sel = sel === c ? null : c; draw(); } };
     }
     draw();
   });
@@ -1808,6 +1937,7 @@
     const boxes = [0, 0, 0, 0, 0, 0];
     Object.values(S.es.words).forEach((w) => boxes[w.box || 0]++);
     P(`- Wörter begonnen: ${Object.keys(S.es.words).length}/${ES_VOCAB.reduce((a, th) => a + th.words.length, 0)} · Kisten 1–5: ${boxes.slice(1).join(" / ")}`);
+    P(`- Frases idiomáticas (Dialoge, auf Anhieb richtig): ${FRASES.filter((f) => S.es.frases[f.id]).map((f) => `${f.id} ${S.es.frases[f.id].best}/${Object.keys(f.p).length}`).join(" · ") || "–"}`);
     P(`- Schreibregeln gemeistert: ${ES_RULES.filter((r) => S.es.rules[r.id] && S.es.rules[r.id].done).map((r) => r.id).join(", ") || "–"}`);
     P(`- Akzent-Detektiv: ${S.es.accent.ok}/${S.es.accent.total} richtig`);
     const esLog = S.log.filter((l) => l.area.startsWith("es-"));

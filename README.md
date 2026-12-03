@@ -8,7 +8,7 @@ Deutsch, Englisch und Spanisch, läuft auf Tablet und Handy, auch offline.
 - **Warum Schule?** Befunde aus der Lern- und Motivationsforschung, kindgerecht erzählt
 - **Der Club:** Allgemeinbildung als Sammelkarten, mit Rängen vom Gast bis zum Ehrenmitglied; dazu Kapitel (Troja & Odysseus, Rom, Ägypten, Tell) mit vielen Quizfragen aus Mythen, Geschichte, Wissenschaft, Kunst & Musik und Redewendungen
 - **Sprüche & Redewendungen:** 26 Weisheiten als Zwillinge in Deutsch, Englisch und Spanisch, mit wörtlicher Übersetzung und Quiz
-- **¡Español!** (Basis: Venezuela) Vokabeltrainer mit Wiederholungs-Kisten, Schreibregeln (Tilde, ñ, ¿¡) und Akzent-Detektiv
+- **¡Español!** (Basis: Venezuela) Vokabeltrainer mit Wiederholungs-Kisten, Schreibregeln (Tilde, ñ, ¿¡), Akzent-Detektiv und Lückendialoge mit Redewendungen zum Ziehen
 - **Musik · mCheck:** Vorbereitung auf den Stufentest der Aargauer Musikschulen (VAM), Stufe 1–3: Basiswissen-Quiz mit Notenbild, Melodie und Rhythmus nachspielen, Intervalle und Dur/Moll hören (Töne werden im Browser erzeugt); dazu ein Notenlehre-Test zu 11 Lernzielen (Noten g, h, e zeichnen, Notenhals, Taktangabe, Taktstriche, Pausen) mit Korrektur pro Lernziel
 - **Mathe · Item-Shop:** Proportionalität und Dreisatz («pro Stück», «pro Bundle») mit Preisen in V-Bucks, zufällig erzeugte Tabellen-Aufgaben in zwei Stufen
 - **Karten-Quiz (NMG):** Bezirke im Aargau und Kantone der Schweiz entdecken, finden und benennen, mit Bestzeit
@@ -48,6 +48,7 @@ Alle Inhalte liegen als einfache JavaScript-Dateien in `data/`:
 | `data/club.js` | Club-Wissenskarten |
 | `data/kapitel.js` | Club-Kapitel mit Quizfragen und Erklärungen (DE/EN/ES) |
 | `data/spanisch.js` | Spanisch-Vokabeln, Schreibregeln und Akzentwörter |
+| `data/frases.js` | Frases idiomáticas: Lückendialoge mit Redewendungen aus Venezuela |
 | `data/inhalte-es.js` | Spanische Übersetzungen der Rätsel, Warum-Karten und Club-Karten |
 | `data/sprueche.js` | Redewendungen in drei Sprachen |
 | `data/skins.js` | Eigene Avatar-Skins (SVG, selbst gezeichnet) und Seltenheitsfarben |
