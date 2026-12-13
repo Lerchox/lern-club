@@ -41,7 +41,7 @@
     modLast: {},
     focus: "",
     geo: {},
-    mathe: { level: 1, stats: {}, tests: [], testDraft: null },
+    mathe: { level: 1, stats: {}, tests: [], testDraft: null, raTests: [], raDraft: null },
     kap: {},
     kapDone: {},
   });
@@ -1704,7 +1704,7 @@
   const itemWords = (it) => { const w = it[S.lang] || it.de; return { one: w[0], many: w[1] }; };
 
   route("/mathe", () => {
-    const lv = S.mathe.level;
+    const lv = S.mathe.level, raLast = (S.mathe.raTests || []).slice(-1)[0];
     const all = Object.values(S.mathe.stats).reduce((a, s) => [a[0] + s.ok, a[1] + s.total], [0, 0]);
     view.innerHTML = `
       <a class="back" href="#/learn">← ${t("back")}</a>
@@ -1715,6 +1715,8 @@
       <a class="btn primary big" href="#/mathe/play">▶ ${t("ma.start")}</a>
       <a class="btn ghost big" href="#/mathe/test">📝 ${S.mathe.testDraft && !S.mathe.testDraft.done ? t("ma.testGo") : t("ma.test")}</a>
       ${(S.mathe.tests || []).length ? `<p class="fine center">${t("ma.testLast", { p: S.mathe.tests[S.mathe.tests.length - 1].pts, m: S.mathe.tests[S.mathe.tests.length - 1].max, n: S.mathe.tests[S.mathe.tests.length - 1].note })}</p>` : ""}
+      <a class="btn ghost big" href="#/mathe/rechenarten">➕➖✖️➗ ${S.mathe.raDraft && !S.mathe.raDraft.done ? t("ma.raGo") : t("ma.ra")}</a>
+      ${raLast ? `<p class="fine center">${t("ma.testLast", { p: raLast.pts, m: raLast.max, n: raLast.note })}</p>` : ""}
       ${all[1] ? `<p class="fine center">🎯 ${t("ma.stats", { a: all[0], b: all[1] })}</p>` : ""}
       <section class="card">
         <h2>🧠 ${t("ma.howTitle")}</h2>
@@ -1741,7 +1743,8 @@
   function gradeTest(T) {
     const { test, vals } = T, ok = {}, skills = {};
     for (const [id, f] of Object.entries(test.fields)) {
-      ok[id] = MATHE_TEST.check(f, vals[id]);
+      ok[id] = MATHE_TEST.check(f, vals[id]) ||
+        !!(f.swap && MATHE_TEST.check(test.fields[f.swap], vals[id]) && MATHE_TEST.check(f, vals[f.swap]));
       const s = (skills[f.skill] = skills[f.skill] || [0, 0]);
       s[1]++; if (ok[id]) s[0]++;
     }
@@ -1750,21 +1753,29 @@
     return { ok, per, pts, note: Math.round((1 + (5 * pts) / test.max) * 4) / 4, skills };
   }
 
-  route("/mathe/test", () => {
-    let T = S.mathe.testDraft;
-    if (!T) { T = S.mathe.testDraft = { test: MATHE_TEST.make(), vals: {}, done: false }; save(); }
+  const MATH_TESTS = {
+    prop: { draft: "testDraft", tests: "tests", log: "mathetest-", make: () => MATHE_TEST.make(), skills: SKILL_NAMES, title: "Probetest: Proportionalität",
+      tip: "Der Trick für krumme Sprünge wie 3 → 2: zuerst auf 1 zurückrechnen (oder auf einen gemeinsamen Teiler), dann wieder hinauf." },
+    ra: { draft: "raDraft", tests: "raTests", log: "rechenarten-", make: () => RECHENARTEN.make(), skills: RECHENARTEN.SKILLS, title: "Test: Die vier Rechenarten",
+      tip: "Bei den Geschichten zuerst überlegen: Wird es mehr oder weniger? Und wird gleichmässig verteilt oder vervielfacht?" },
+  };
+  route("/mathe/test", () => mathTest(MATH_TESTS.prop));
+  route("/mathe/rechenarten", () => mathTest(MATH_TESTS.ra));
+  function mathTest(cfg) {
+    let T = S.mathe[cfg.draft];
+    if (!T) { T = S.mathe[cfg.draft] = { test: cfg.make(), vals: {}, done: false }; save(); }
     const { test } = T;
     const res = T.done ? gradeTest(T) : null;
     const fieldHtml = (id) => {
       const f = test.fields[id], v = T.vals[id] || "";
       if (res) return res.ok[id] ? `<span class="t-ok">✅ ${esc(v)}</span>` : `<span class="t-bad">${v ? `<s>${esc(v)}</s> ` : ""}${esc(f.show)}</span>`;
-      if (f.kind === "choice") return `<select class="t-in" data-f="${id}"><option value="">…</option>${f.options.map((o) => `<option ${v === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+      if (f.kind === "choice") return `<select class="t-in${f.op ? " op" : f.wide ? " wide" : ""}" data-f="${id}"><option value="">…</option>${f.options.map((o) => `<option ${v === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
       return `<input class="t-in ${f.kind === "op" ? "op" : ""}" data-f="${id}" ${f.kind === "op" ? 'placeholder="?"' : 'inputmode="decimal"'} autocomplete="off" value="${esc(v)}">`;
     };
     const cell = (c) => (c && c.f ? fieldHtml(c.f) : esc(c));
     const blockHtml = (b) => {
       if (b.kind === "text") return `<p>${esc(b.text)}</p>`;
-      if (b.kind === "lines") return `<div class="t-lines">${b.items.map((parts) => `<p>${parts.map(cell).join(" ")}</p>`).join("")}</div>`;
+      if (b.kind === "lines") return `<div class="t-lines ${b.cls || ""}">${b.items.map((parts) => `<p>${parts.map(cell).join(" ")}</p>`).join("")}</div>`;
       if (b.kind === "offers") return `<div class="t-offers">${b.items.map((o) => `<div class="t-offer"><span>${o.icon}</span><b>${esc(o.name)}</b><small>${esc(o.text)}</small></div>`).join("")}</div>`;
       if (b.kind === "strahl") return `<div class="t-scroll"><div class="strahl" style="--n:${b.top.length}">
         <div class="s-row">${b.top.map((c) => `<span>${cell(c)}</span>`).join("")}</div>
@@ -1776,15 +1787,15 @@
     const weak = res ? Object.entries(res.skills).filter(([, s]) => s[0] < s[1]).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]) : [];
     view.innerHTML = `
       <a class="back" href="#/mathe">← ${t("back")}</a>
-      <h1>📝 Probetest: Proportionalität</h1>
+      <h1>📝 ${esc(cfg.title)}</h1>
       ${res ? `<section class="card center t-result">
           <p class="punch">${res.pts} von ${test.max} Punkten</p>
           <h2>Probenote ${res.note.toFixed(2).replace(/0$/, "")}</h2>
-          ${weak.length ? `<p><b>Das üben wir noch:</b></p><ul class="t-weak">${weak.map(([k, s]) => `<li>${esc(SKILL_NAMES[k] || k)}: ${s[0]} von ${s[1]} richtig</li>`).join("")}</ul>`
+          ${weak.length ? `<p><b>Das üben wir noch:</b></p><ul class="t-weak">${weak.map(([k, s]) => `<li>${esc(cfg.skills[k] || k)}: ${s[0]} von ${s[1]} richtig</li>`).join("")}</ul>`
             : `<p>🏆 Alles richtig!</p>`}
           <p class="fine">Unter jeder Aufgabe steht jetzt, wie man rechnet.</p></section>`
         : `<p>Wie eine richtige Prüfung: Löse alle Aufgaben in Ruhe, rechne auf einem Blatt mit und gib erst am Schluss ab. Dein Test wird gespeichert, du kannst auch später weitermachen.</p>
-          <p class="note en">💡 Der Trick für krumme Sprünge wie 3 → 2: zuerst auf 1 zurückrechnen (oder auf einen gemeinsamen Teiler), dann wieder hinauf.</p>`}
+          <p class="note en">💡 ${esc(cfg.tip)}</p>`}
       ${test.tasks.map((tk, i) => `
         <section class="card t-task">
           <div class="t-head"><b>${tk.n}.</b><span class="t-level ${tk.level}">${tk.level === "G" ? "Grundanforderung" : "Erweiterte Anforderung"}</span>
@@ -1798,22 +1809,22 @@
     $$(".t-in").forEach((el) => (el.oninput = el.onchange = () => { T.vals[el.dataset.f] = el.value; save(); }));
     $("#t-new").onclick = () => {
       if (!res && Object.values(T.vals).some((v) => v) && !confirm("Neuen Test erzeugen? Deine Eingaben in diesem Test gehen verloren.")) return;
-      S.mathe.testDraft = null; save(); render();
+      S.mathe[cfg.draft] = null; save(); render();
     };
     if ($("#t-submit")) $("#t-submit").onclick = () => {
       const empty = Object.keys(test.fields).filter((id) => !String(T.vals[id] || "").trim()).length;
       if (empty && !confirm(`Noch ${empty} Felder sind leer. Trotzdem abgeben?`)) return;
       T.done = true;
       const r = gradeTest(T);
-      S.mathe.tests = (S.mathe.tests || []).concat([{ d: dayKey(), pts: r.pts, max: test.max, note: r.note, skills: r.skills }]).slice(-20);
-      for (const [id, f] of Object.entries(test.fields)) if (!r.ok[id]) logMistake("mathetest-" + f.skill, id, f.show, T.vals[id] || "–");
+      S.mathe[cfg.tests] = (S.mathe[cfg.tests] || []).concat([{ d: dayKey(), pts: r.pts, max: test.max, note: r.note, skills: r.skills }]).slice(-20);
+      for (const [id, f] of Object.entries(test.fields)) if (!r.ok[id]) logMistake(cfg.log + f.skill, id, f.show, T.vals[id] || "–");
       const stars = award(Math.round(r.pts), true);
       save();
       toast(`+${stars} ⭐`);
       if (r.note >= 5.5) burst("🏆");
       render();
     };
-  });
+  }
 
   route("/mathe/play", () => {
     const lv = S.mathe.level, tasks = MATHE.makeRound(lv);
@@ -1971,6 +1982,13 @@
       const sk = {};
       tests.slice(-3).forEach((x) => Object.entries(x.skills).forEach(([k, v]) => { sk[k] = sk[k] || [0, 0]; sk[k][0] += v[0]; sk[k][1] += v[1]; }));
       P(`- Fertigkeiten (letzte 3 Tests): ${Object.entries(sk).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([k, v]) => `${SKILL_NAMES[k] || k} ${v[0]}/${v[1]}`).join(" · ")}`);
+    }
+    const raT = S.mathe.raTests || [];
+    if (raT.length) {
+      P(`- Test «Vier Rechenarten» (Fachbegriffe, Textaufgaben): ${raT.slice(-5).map((x) => `${x.d}: ${x.pts}/${x.max} P., Note ${x.note}`).join(" · ")}`);
+      const sk = {};
+      raT.slice(-3).forEach((x) => Object.entries(x.skills).forEach(([k, v]) => { sk[k] = sk[k] || [0, 0]; sk[k][0] += v[0]; sk[k][1] += v[1]; }));
+      P(`- Rechenarten, noch unsicher (letzte 3 Tests): ${Object.entries(sk).filter(([, v]) => v[0] < v[1]).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([k, v]) => `${RECHENARTEN.SKILLS[k] || k} ${v[0]}/${v[1]}`).join(" · ") || "nichts"}`);
     }
     const maLog = S.log.filter((l) => l.area.startsWith("mathe-"));
     if (maLog.length) {

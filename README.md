@@ -56,6 +56,8 @@ Alle Inhalte liegen als einfache JavaScript-Dateien in `data/`:
 | `data/musik-test.js` | Notenlehre-Test: Lernziele und Aufgaben-Generator |
 | `js/notation.js` | Notenbild (SVG) und Klang (Web Audio) |
 | `data/mathe.js` | Item-Shop: Items und Aufgaben-Generator fürs Mathe-Modul |
+| `data/mathe-test.js` | Probetest Proportionalität |
+| `data/rechenarten.js` | Test «Vier Rechenarten»: Fachbegriffe, Rechenwörter und Textaufgaben |
 | `data/karten.js` | Kartenumrisse, erzeugt mit `tools/build_karten.py` aus swisstopo-Daten |
 | `data/kaenguru.js` | Links und Lösungsbuchstaben der Känguru-Tests |
 

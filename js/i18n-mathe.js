@@ -97,3 +97,7 @@ Object.assign(window.I18N.es, {
 Object.assign(window.I18N.de, { "ma.test": "Probetest wie in der Schule", "ma.testGo": "Probetest weitermachen", "ma.testLast": "Letzter Probetest: {p} von {m} Punkten, Note {n}" });
 Object.assign(window.I18N.en, { "ma.test": "School-style practice test (in German)", "ma.testGo": "Continue practice test", "ma.testLast": "Last practice test: {p} of {m} points, grade {n}" });
 Object.assign(window.I18N.es, { "ma.test": "Examen de prueba como en la escuela (en alemán)", "ma.testGo": "Continuar examen de prueba", "ma.testLast": "Último examen: {p} de {m} puntos, nota {n}" });
+/* Test «Vier Rechenarten» */
+Object.assign(window.I18N.de, { "ma.ra": "Test: Die vier Rechenarten", "ma.raGo": "Rechenarten-Test weitermachen" });
+Object.assign(window.I18N.en, { "ma.ra": "Test: the four operations (in German)", "ma.raGo": "Continue operations test" });
+Object.assign(window.I18N.es, { "ma.ra": "Examen: las cuatro operaciones (en alemán)", "ma.raGo": "Continuar examen de operaciones" });

@@ -688,3 +688,15 @@ select.t-in { max-width: 170px; }
 @media (max-width: 480px) { .fr-chips { gap: 6px; } .fr-chip { font-size: 0.8rem; padding: 7px 9px; } .fr-mean { font-size: 0.78rem; } .fr-cloud { border-radius: 24px; padding: 8px; } }
 /* Meldung oben zeigen, damit sie die Wolke nicht verdeckt */
 body:has(.fr-cloud) .toast { bottom: auto; top: calc(64px + env(safe-area-inset-top)); pointer-events: none; }
+
+/* ---------- Mathe: Test «Vier Rechenarten» ---------- */
+.t-in.wide, .t-lines .t-in.wide { width: 152px; max-width: 152px; min-width: 134px; padding: 6px 2px; font-size: 0.95rem; }
+.t-lines .t-in.op { width: 62px; min-width: 62px; font-size: 1.2rem; }
+.t-lines.calc .t-in:not(.op):not(.wide) { width: 88px; }
+.t-lines.calc { border-bottom: 2px dashed #e3e3ee; padding-bottom: 8px; margin-bottom: 12px; }
+.t-lines.calc:last-child { border: 0; margin-bottom: 0; }
+.t-lines.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); column-gap: 24px; }
+.t-lines.two p { display: flex; justify-content: space-between; align-items: center; margin: 2px 0; line-height: 1.6; }
+.ttable.terms th { font-size: 1.5rem; background: #fff; border-bottom: 0; }
+.ttable.terms td { border-top: 0; }
+@media (max-width: 480px) { .ttable.terms th, .ttable.terms td { padding: 4px 2px; } .ttable.terms .t-in.wide { min-width: 80px; width: 80px; font-size: 0.76rem; appearance: none; -webkit-appearance: none; } .ttable.terms .t-ok, .ttable.terms .t-bad { font-size: 0.76rem; white-space: normal; } }
