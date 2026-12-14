@@ -101,3 +101,7 @@ Object.assign(window.I18N.es, { "ma.test": "Examen de prueba como en la escuela 
 Object.assign(window.I18N.de, { "ma.ra": "Test: Die vier Rechenarten", "ma.raGo": "Rechenarten-Test weitermachen" });
 Object.assign(window.I18N.en, { "ma.ra": "Test: the four operations (in German)", "ma.raGo": "Continue operations test" });
 Object.assign(window.I18N.es, { "ma.ra": "Examen: las cuatro operaciones (en alemán)", "ma.raGo": "Continuar examen de operaciones" });
+/* Test «Halbschriftlich und schriftlich rechnen» */
+Object.assign(window.I18N.de, { "ma.rw": "Test: Halbschriftlich und schriftlich", "ma.rwGo": "Rechenwege-Test weitermachen" });
+Object.assign(window.I18N.en, { "ma.rw": "Test: written arithmetic, step by step (in German)", "ma.rwGo": "Continue written arithmetic test" });
+Object.assign(window.I18N.es, { "ma.rw": "Examen: cálculo escrito paso a paso (en alemán)", "ma.rwGo": "Continuar examen de cálculo escrito" });
