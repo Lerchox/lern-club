@@ -1,6 +1,8 @@
 /*
- * Mathe-Test «Halbschriftlich und schriftlich rechnen»: alle vier Rechenarten mit Rechenschritten,
- * im Schema der Schulblätter (Matheplan 5.5.1 bis 5.5.3). Gleicher Aufbau wie data/rechenarten.js.
+ * Mathe-Tests mit Rechenschritten im Schema der Schulblätter (Matheplan 5.5.1 bis 5.5.3):
+ *   make()      «Halbschriftlich und schriftlich rechnen», alle vier Rechenarten
+ *   make("md")  «Mal und geteilt»: nur Multiplikation und Division, dazwischen Fachbegriffe
+ * Gleicher Aufbau wie data/rechenarten.js.
  *
  * Block «digits» = Häuschenblatt: cols (CSS-Spalten), rows (Zellen: null, Text oder Feld), cls (Klasse pro Zeile).
  * Felder mit d: 1 sind einzelne Ziffern; nx = nächstes Feld beim Tippen; small = Übertrag;
@@ -42,7 +44,11 @@
   };
   const sum = (a) => a.reduce((x, y) => x + y, 0);
 
-  function make() {
+  function make(mode) {
+    const md = mode === "md";
+    /** welche Aufgaben in welchem Test vorkommen */
+    const on = (k) => (md ? ["terms", "hMul", "sMul1", "sMul2", "calcTerms", "hDiv", "sDiv1", "sDiv2", "probe", "story"] : ["hAdd", "hSub", "sAdd", "sSub", "hMul", "sMul1", "sMul2", "hDiv", "sDiv1", "sDiv2"]).includes(k);
+    const R = (a) => a[Math.floor(Math.random() * a.length)];
     const fields = {}, tasks = [];
     let fid = 0;
     const F = (ans, skill, extra = {}) => { const id = "f" + ++fid; fields[id] = Object.assign({ ans, skill, kind: "num", show: typeof ans === "number" ? fmt(ans) : String(ans) }, extra); return { f: id }; };
@@ -63,6 +69,16 @@
     const carryRow = (w, c, from, to, calc) => { const r = Array(w).fill(null); for (let i = from; i <= to; i++) r[w - 1 - i] = F(c[i] || 0, "ueber", { d: 1, small: 1, calc, opt: c[i] ? 0 : 1 }); return r; };
     const grid = (w, rows, cls) => ({ kind: "digits", cols: `repeat(${w}, var(--c))`, rows, cls });
     const sign = (r, s) => { r[0] = s; return r; };
+    const MD_TERMS = ["Faktor", "Produkt", "Dividend", "Divisor", "Quotient"];
+    const choice = (ans, skill, options, extra) => F(ans, skill, Object.assign({ kind: "choice", options, wide: 1 }, extra));
+    /** Nur im Test «Mal und geteilt»: Wie heisst eine der Zahlen in dieser Rechnung? */
+    const termQ = (k, a, b, blocks, steps) => {
+      if (!md) return;
+      const c = k === "mul" ? a * b : a / b, names = k === "mul" ? ["Faktor", "Faktor", "Produkt"] : ["Dividend", "Divisor", "Quotient"];
+      const i = int(0, 2), v = [a, b, c][i];
+      blocks.push({ kind: "lines", items: [[`Wie heisst die Zahl ${fmt(v)} in dieser Rechnung?`, choice(names[i], "begriff", MD_TERMS)]] });
+      steps.push(`${fmt(v)} ist ${names[i] === "Produkt" ? "das" : "der"} ${names[i]}: ${names.join(", ")}.`);
+    };
 
     // ---------- Schriftlich ----------
     const writtenAdd = (a, b, blocks, steps) => {
@@ -138,8 +154,19 @@
 
     const noZero = (n) => !String(n).includes("0");
 
+    // Fachbegriffe beschriften (nur «Mal und geteilt»)
+    if (on("terms")) {
+      const blocks = [], steps = [];
+      const [a, b] = until(() => [int(3, 9), int(4, 12)], (x, y) => x !== y), [d, q] = until(() => [int(3, 9), int(4, 12)], (x, y) => x !== y);
+      blocks.push({ kind: "table", cls: "terms", head: [String(a), "·", String(b), "=", String(a * b)], rows: [[choice("Faktor", "begriff", MD_TERMS), "", choice("Faktor", "begriff", MD_TERMS), "", choice("Produkt", "begriff", MD_TERMS)]] });
+      blocks.push({ kind: "table", cls: "terms", head: [String(d * q), ":", String(d), "=", String(q)], rows: [[choice("Dividend", "begriff", MD_TERMS), "", choice("Divisor", "begriff", MD_TERMS), "", choice("Quotient", "begriff", MD_TERMS)]] });
+      blocks.push({ kind: "lines", items: [["Das Ergebnis einer Multiplikation heisst", choice("Produkt", "begriff", MD_TERMS)], ["Das Ergebnis einer Division heisst", choice("Quotient", "begriff", MD_TERMS)]] });
+      steps.push("Multiplikation: Faktor mal Faktor gleich Produkt", "Division: Dividend geteilt durch Divisor gleich Quotient");
+      task(4, "G", "Wie heissen die Zahlen? Wähle den richtigen Fachbegriff.", blocks, steps);
+    }
+
     // 1. Halbschriftlich addieren
-    {
+    if (on("hAdd")) {
       const [a, b] = until(() => [int(123, 689), int(112, 289)], (x, y) => noZero(x) && noZero(y) && sum(addCarries(x, y)) >= 1);
       const A = parts(a), B = parts(b);
       const items = A.map((x, i) => { const l = F(x, "hAdd"), r = F(B[i], "hAdd"); swap(l, r); return [l, "+", r, "=", F(x + B[i], "hAdd")]; });
@@ -149,7 +176,7 @@
     }
 
     // 2. Halbschriftlich subtrahieren
-    {
+    if (on("hSub")) {
       const blocks = [], steps = [];
       [until(() => [int(121, 189), int(32, 89)], (x, y) => noZero(y) && x - y > 20),
         until(() => [int(512, 978), int(123, 389)], (x, y) => noZero(x) && noZero(y) && x - y > 100 && sum(subCarries(x, y)) >= 1)].forEach(([a, b]) => {
@@ -167,7 +194,7 @@
     }
 
     // 3. Schriftlich addieren
-    {
+    if (on("sAdd")) {
       const blocks = [], steps = [];
       writtenAdd(...until(() => [int(2134, 5987), int(1234, 3987)], (x, y) => x + y < 10000 && sum(addCarries(x, y)) === 2), blocks, steps);
       writtenAdd(...until(() => [int(23456, 68987), int(3456, 28987)], (x, y) => x + y < 100000 && sum(addCarries(x, y)) >= 3), blocks, steps);
@@ -175,7 +202,7 @@
     }
 
     // 4. Schriftlich subtrahieren
-    {
+    if (on("sSub")) {
       const blocks = [], steps = [];
       writtenSub(...until(() => [int(4123, 9876), int(1234, 5876)], (x, y) => x - y >= 1000 && sum(subCarries(x, y)) >= 1 && sum(subCarries(x, y)) <= 2), blocks, steps);
       writtenSub(...until(() => [int(41023, 98765), int(12345, 58765)], (x, y) => x - y >= 10000 && String(x).includes("0") && sum(subCarries(x, y)) >= 3), blocks, steps);
@@ -183,7 +210,7 @@
     }
 
     // 5. Halbschriftlich multiplizieren
-    {
+    if (on("hMul")) {
       const blocks = [], steps = [];
       const calc = (a, f) => {
         blocks.push({ kind: "text", text: `${a} · ${f} =`, cls: "calc-head" });
@@ -202,22 +229,39 @@
     }
 
     // 6. Schriftlich multiplizieren, einstellig
-    {
+    if (on("sMul1")) {
       const blocks = [], steps = [];
-      writtenMul1(...until(() => [int(3, 9), int(1234, 9876)], (f, n) => mulCarries(f, n).slice(1, 4).filter(Boolean).length >= 2), blocks, steps);
+      const [f, n] = until(() => [int(3, 9), int(1234, 9876)], (x, y) => mulCarries(x, y).slice(1, 4).filter(Boolean).length >= 2);
+      writtenMul1(f, n, blocks, steps);
+      termQ("mul", f, n, blocks, steps);
       task(4, "G", "Multipliziere schriftlich. Schreibe die Zahl, die du behältst, in das kleine Feld unter der nächsten Ziffer.", blocks, steps);
     }
 
     // 7. Schriftlich multiplizieren, zweistellig
-    {
+    if (on("sMul2")) {
       const blocks = [], steps = [];
       const tens = Math.random() < 0.25;
-      writtenMul2(...until(() => [tens ? 10 * int(3, 9) : int(2, 9) * 10 + int(2, 9), int(1234, 8976)], (f, n) => n % 10 > 0 && (tens || sum(addCarries((f % 10) * n, Math.floor(f / 10) * n * 10)) >= 1)), blocks, steps);
+      const [f, n] = until(() => [tens ? 10 * int(3, 9) : int(2, 9) * 10 + int(2, 9), int(1234, 8976)], (x, y) => y % 10 > 0 && (tens || sum(addCarries((x % 10) * y, Math.floor(x / 10) * y * 10)) >= 1));
+      writtenMul2(f, n, blocks, steps);
+      termQ("mul", f, n, blocks, steps);
       task(6, "G", "Multipliziere schriftlich: zuerst mit den Einern, dann mit den Zehnern (darum der Punkt am Schluss). Addiere die beiden Zeilen.", blocks, steps);
     }
 
+    // Rechnen mit Fachbegriffen (nur «Mal und geteilt»)
+    if (on("calcTerms")) {
+      const steps = [];
+      const z = (n) => n * 10 ** int(0, 1);
+      const items = shuffle([
+        () => { const a = z(int(12, 45)), b = 10 * int(2, 9); steps.push(`${fmt(a)} · ${b} = ${fmt(a * b)}`); return [`Die Faktoren sind ${fmt(a)} und ${b}. Das Produkt ist`, F(a * b, "fach")]; },
+        () => { const d = int(3, 9), q = 10 * int(12, 90); steps.push(`${fmt(d * q)} : ${d} = ${q}`); return [`Der Dividend ist ${fmt(d * q)}, der Divisor ist ${d}. Der Quotient ist`, F(q, "fach")]; },
+        () => { const a = int(12, 89), b = 10 * int(2, 9); steps.push(`Rückwärts: ${fmt(a * b)} : ${b} = ${a}`); return [`Das Produkt ist ${fmt(a * b)}, ein Faktor ist ${b}. Der andere Faktor ist`, F(a, "fach")]; },
+        () => { const d = int(3, 9), q = int(105, 250); steps.push(`Rückwärts: ${q} · ${d} = ${fmt(d * q)}`); return [`Der Divisor ist ${d}, der Quotient ist ${q}. Der Dividend ist`, F(d * q, "fach")]; },
+      ]).map((f) => f());
+      task(4, "G", "Rechne mit den Fachbegriffen (im Kopf oder halbschriftlich).", [{ kind: "lines", items }], steps);
+    }
+
     // 8. Halbschriftlich dividieren
-    {
+    if (on("hDiv")) {
       const blocks = [], steps = [];
       {
         const b = int(2, 4), m = Math.floor(9 / b), [q] = until(() => [Number([1, 2, 3].map(() => int(1, m)).join(""))], (x) => x % 111 > 0), a = q * b, ps = parts(a);
@@ -237,18 +281,62 @@
 
     const divTitle = "Dividiere schriftlich. Schreibe jeden Schritt auf: multiplizieren, subtrahieren, nächste Ziffer herunterholen.";
     // 9. Schriftlich dividieren, einstellig
-    {
+    if (on("sDiv1")) {
       const blocks = [], steps = [];
       const [q, b] = until(() => [int(123, 987), int(3, 9)], (x, y) => x * y >= 1000 && divSteps(x * y, y).slice(0, -1).some((s) => s.rest > 0));
       writtenDiv(q * b, b, blocks, steps);
+      termQ("div", q * b, b, blocks, steps);
       task(5, "G", divTitle, blocks, steps);
     }
     // 10. Schriftlich dividieren, zweistellig
-    {
+    if (on("sDiv2")) {
       const blocks = [], steps = [];
       const [q, b] = until(() => [int(1123, 5987), int(12, 25)], (x, y) => y !== 20 && x * y >= 10000 && x * y < 100000 && divSteps(x * y, y).length === 4 && String(x).split("0").length <= 2);
       writtenDiv(q * b, b, blocks, steps);
+      termQ("div", q * b, b, blocks, steps);
       task(7, "E", divTitle + ` Tipp: Schreibe zuerst die ${b}er-Reihe auf ein Blatt.`, blocks, steps);
+    }
+
+    // Probe (nur «Mal und geteilt»)
+    if (on("probe")) {
+      const steps = [];
+      const [q, b] = until(() => [int(112, 980), int(3, 9)], (x, y) => x * y < 10000);
+      const Q = F(q, "probe"), B = F(b, "probe");
+      swap(Q, B);
+      const [w, wb] = until(() => [int(112, 980), int(3, 9)], (x, y) => x * y < 10000);
+      const wrong = Math.random() < 0.5, shown = wrong ? w + R([-10, 10, 100, -100, 1, -1]) : w;
+      const items = [
+        [`${fmt(q * b)} : ${b} = ${q}. Probe:`, Q, "·", B, "=", F(q * b, "probe")],
+        ["Bei der Probe zu einer Division multiplizierst du den Quotienten mit dem", choice("Divisor", "begriff", MD_TERMS)],
+        [`Stimmt die Rechnung ${fmt(w * wb)} : ${wb} = ${shown}? Mach die Probe.`, F(wrong ? "falsch" : "richtig", "probe", { kind: "choice", options: ["richtig", "falsch"] })],
+      ];
+      steps.push(`Probe: ${q} · ${b} = ${fmt(q * b)}, also stimmt die Rechnung.`, "Quotient · Divisor = Dividend",
+        `${shown} · ${wb} = ${fmt(shown * wb)}${wrong ? `, nicht ${fmt(w * wb)}: falsch. Richtig ist ${w}.` : ": richtig."}`);
+      task(4, "E", "Mit der Probe prüfst du, ob eine Division stimmt. Rechne sie mit einer Multiplikation rückwärts.", [{ kind: "lines", cls: "calc", items }], steps);
+    }
+
+    // Textaufgaben (nur «Mal und geteilt»)
+    if (on("story")) {
+      const blocks = [], steps = [];
+      const MUL = [
+        () => { const a = int(14, 36), b = int(345, 1290); return [`🚲 Eine Schule kauft ${a} Velos zu je ${fmt(b)} Fr. Wie viel kostet das?`, a, b, "Fr."]; },
+        () => { const a = int(12, 52), b = int(128, 365); return [`📦 Ein Lastwagen bringt ${a} Kisten mit je ${b} Äpfeln. Wie viele Äpfel sind das?`, a, b, "Äpfel"]; },
+        () => { const a = int(24, 48), b = int(1250, 2900); return [`🎮 Ein Spiel wird jeden Tag ${fmt(b)}-mal heruntergeladen. Wie oft in ${a} Tagen?`, a, b, "Downloads"]; },
+      ];
+      const DIV = [
+        () => { const b = int(12, 28), q = int(145, 860); return [`🏆 ${b} Kinder teilen einen Preis von ${fmt(b * q)} Fr. gerecht. Wie viel bekommt jedes Kind?`, b * q, b, "Fr."]; },
+        () => { const b = int(6, 9), q = int(1123, 4680); return [`🥚 ${fmt(b * q)} Eier werden in Schachteln zu ${b} Stück verpackt. Wie viele Schachteln gibt es?`, b * q, b, "Schachteln"]; },
+        () => { const b = int(14, 25), q = int(215, 980); return [`🚌 ${fmt(b * q)} Personen fahren mit Bussen zum Festival, in jedem Bus sitzen ${b}. Wie viele Busse braucht es?`, b * q, b, "Busse"]; },
+      ];
+      [["mul", R(MUL)()], ["div", R(DIV)()]].forEach(([k, [t, a, b, u]]) => {
+        const c = k === "mul" ? a * b : a / b, A = F(a, "text"), B = F(b, "text");
+        if (k === "mul") swap(A, B);
+        blocks.push({ kind: "text", text: t }, { kind: "lines", cls: "calc", items: [
+          [A, F(k === "mul" ? "·" : ":", "text", { kind: "choice", op: 1, options: ["·", ":"] }), B, "=", F(c, "text"), u],
+          ["Das Ergebnis heisst", choice(k === "mul" ? "Produkt" : "Quotient", "begriff", MD_TERMS)]] });
+        steps.push(`${fmt(a)} ${k === "mul" ? "·" : ":"} ${b} = ${fmt(c)} ${u}, das Ergebnis heisst ${k === "mul" ? "Produkt" : "Quotient"}.`);
+      });
+      task(6, "E", "Schreibe die Geschichte als Rechnung auf und rechne schriftlich auf einem Blatt.", blocks, steps);
     }
 
     return { tasks, fields, max: sum(tasks.map((x) => x.pts)) };
@@ -258,6 +346,7 @@
     hAdd: "halbschriftlich addieren", hSub: "halbschriftlich subtrahieren", hMul: "halbschriftlich multiplizieren", hDiv: "halbschriftlich dividieren",
     sAdd: "schriftlich addieren", sSub: "schriftlich subtrahieren", sMul: "schriftlich multiplizieren", sDiv: "schriftlich dividieren",
     ueber: "Überträge notieren", faktor: "Regel: Ein Faktor bleibt gleich",
+    begriff: "Fachbegriffe (Faktor, Produkt, Dividend, Divisor, Quotient)", fach: "Rechnen mit Fachbegriffen", probe: "Probe zur Division", text: "Textaufgaben",
   };
   window.RECHENWEGE = { make, SKILLS };
 })();

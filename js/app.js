@@ -41,7 +41,7 @@
     modLast: {},
     focus: "",
     geo: {},
-    mathe: { level: 1, stats: {}, tests: [], testDraft: null, raTests: [], raDraft: null, rwTests: [], rwDraft: null },
+    mathe: { level: 1, stats: {}, tests: [], testDraft: null, raTests: [], raDraft: null, rwTests: [], rwDraft: null, mdTests: [], mdDraft: null },
     kap: {},
     kapDone: {},
   });
@@ -1704,7 +1704,7 @@
   const itemWords = (it) => { const w = it[S.lang] || it.de; return { one: w[0], many: w[1] }; };
 
   route("/mathe", () => {
-    const lv = S.mathe.level, raLast = (S.mathe.raTests || []).slice(-1)[0], rwLast = (S.mathe.rwTests || []).slice(-1)[0];
+    const lv = S.mathe.level, raLast = (S.mathe.raTests || []).slice(-1)[0], rwLast = (S.mathe.rwTests || []).slice(-1)[0], mdLast = (S.mathe.mdTests || []).slice(-1)[0];
     const all = Object.values(S.mathe.stats).reduce((a, s) => [a[0] + s.ok, a[1] + s.total], [0, 0]);
     view.innerHTML = `
       <a class="back" href="#/learn">← ${t("back")}</a>
@@ -1719,6 +1719,8 @@
       ${raLast ? `<p class="fine center">${t("ma.testLast", { p: raLast.pts, m: raLast.max, n: raLast.note })}</p>` : ""}
       <a class="btn ghost big" href="#/mathe/rechenwege">✏️ ${S.mathe.rwDraft && !S.mathe.rwDraft.done ? t("ma.rwGo") : t("ma.rw")}</a>
       ${rwLast ? `<p class="fine center">${t("ma.testLast", { p: rwLast.pts, m: rwLast.max, n: rwLast.note })}</p>` : ""}
+      <a class="btn ghost big" href="#/mathe/malgeteilt">✖️➗ ${S.mathe.mdDraft && !S.mathe.mdDraft.done ? t("ma.mdGo") : t("ma.md")}</a>
+      ${mdLast ? `<p class="fine center">${t("ma.testLast", { p: mdLast.pts, m: mdLast.max, n: mdLast.note })}</p>` : ""}
       ${all[1] ? `<p class="fine center">🎯 ${t("ma.stats", { a: all[0], b: all[1] })}</p>` : ""}
       <section class="card">
         <h2>🧠 ${t("ma.howTitle")}</h2>
@@ -1765,10 +1767,14 @@
     rw: { draft: "rwDraft", tests: "rwTests", log: "rechenwege-", make: () => RECHENWEGE.make(), skills: RECHENWEGE.SKILLS, title: "Test: Halbschriftlich und schriftlich rechnen",
       intro: "Wie auf den Schulblättern: Hier zählt nicht nur das Ergebnis, sondern jeder Rechenschritt. In jedes Häuschen kommt eine Ziffer. Dein Test wird gespeichert, du kannst auch später weitermachen.",
       tip: "Mach am Schluss einen Überschlag: Kann das Ergebnis ungefähr stimmen?" },
+    md: { draft: "mdDraft", tests: "mdTests", log: "malgeteilt-", make: () => RECHENWEGE.make("md"), skills: RECHENWEGE.SKILLS, title: "Test: Mal und geteilt",
+      intro: "Nur Multiplikation und Division, halbschriftlich und schriftlich, dazwischen Fragen zu den Fachbegriffen. Jeder Rechenschritt zählt, in jedes Häuschen kommt eine Ziffer. Dein Test wird gespeichert, du kannst auch später weitermachen.",
+      tip: "Faktor mal Faktor gleich Produkt. Dividend geteilt durch Divisor gleich Quotient." },
   };
   route("/mathe/test", () => mathTest(MATH_TESTS.prop));
   route("/mathe/rechenarten", () => mathTest(MATH_TESTS.ra));
   route("/mathe/rechenwege", () => mathTest(MATH_TESTS.rw));
+  route("/mathe/malgeteilt", () => mathTest(MATH_TESTS.md));
   function mathTest(cfg) {
     let T = S.mathe[cfg.draft];
     if (!T) { T = S.mathe[cfg.draft] = { test: cfg.make(), vals: {}, done: false }; save(); }
@@ -2016,7 +2022,8 @@
       P(`- Fertigkeiten (letzte 3 Tests): ${Object.entries(sk).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([k, v]) => `${SKILL_NAMES[k] || k} ${v[0]}/${v[1]}`).join(" · ")}`);
     }
     [["raTests", "Vier Rechenarten» (Fachbegriffe, Textaufgaben)", "Rechenarten", RECHENARTEN.SKILLS],
-      ["rwTests", "Halbschriftlich und schriftlich rechnen» (mit Rechenschritten)", "Rechenwege", RECHENWEGE.SKILLS]].forEach(([key, name, short, names]) => {
+      ["rwTests", "Halbschriftlich und schriftlich rechnen» (mit Rechenschritten)", "Rechenwege", RECHENWEGE.SKILLS],
+      ["mdTests", "Mal und geteilt» (halbschriftlich, schriftlich, Fachbegriffe)", "Mal und geteilt", RECHENWEGE.SKILLS]].forEach(([key, name, short, names]) => {
       const raT = S.mathe[key] || [];
       if (!raT.length) return;
       P(`- Test «${name}: ${raT.slice(-5).map((x) => `${x.d}: ${x.pts}/${x.max} P., Note ${x.note}`).join(" · ")}`);

@@ -105,3 +105,7 @@ Object.assign(window.I18N.es, { "ma.ra": "Examen: las cuatro operaciones (en ale
 Object.assign(window.I18N.de, { "ma.rw": "Test: Halbschriftlich und schriftlich", "ma.rwGo": "Rechenwege-Test weitermachen" });
 Object.assign(window.I18N.en, { "ma.rw": "Test: written arithmetic, step by step (in German)", "ma.rwGo": "Continue written arithmetic test" });
 Object.assign(window.I18N.es, { "ma.rw": "Examen: cálculo escrito paso a paso (en alemán)", "ma.rwGo": "Continuar examen de cálculo escrito" });
+/* Test «Mal und geteilt» */
+Object.assign(window.I18N.de, { "ma.md": "Test: Mal und geteilt", "ma.mdGo": "Mal-und-geteilt-Test weitermachen" });
+Object.assign(window.I18N.en, { "ma.md": "Test: multiplication and division (in German)", "ma.mdGo": "Continue multiplication and division test" });
+Object.assign(window.I18N.es, { "ma.md": "Examen: multiplicación y división (en alemán)", "ma.mdGo": "Continuar examen de multiplicación y división" });

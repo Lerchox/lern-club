@@ -58,7 +58,7 @@ Alle Inhalte liegen als einfache JavaScript-Dateien in `data/`:
 | `data/mathe.js` | Item-Shop: Items und Aufgaben-Generator fürs Mathe-Modul |
 | `data/mathe-test.js` | Probetest Proportionalität |
 | `data/rechenarten.js` | Test «Vier Rechenarten»: Fachbegriffe, Rechenwörter und Textaufgaben |
-| `data/rechenwege.js` | Test «Halbschriftlich und schriftlich rechnen» mit Rechenschritten im Häuschenblatt |
+| `data/rechenwege.js` | Test «Halbschriftlich und schriftlich rechnen» mit Rechenschritten im Häuschenblatt; mit `make("md")` der Test «Mal und geteilt» |
 | `data/karten.js` | Kartenumrisse, erzeugt mit `tools/build_karten.py` aus swisstopo-Daten |
 | `data/kaenguru.js` | Links und Lösungsbuchstaben der Känguru-Tests |
 
