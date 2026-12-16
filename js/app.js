@@ -1722,13 +1722,7 @@
       <a class="btn ghost big" href="#/mathe/malgeteilt">✖️➗ ${S.mathe.mdDraft && !S.mathe.mdDraft.done ? t("ma.mdGo") : t("ma.md")}</a>
       ${mdLast ? `<p class="fine center">${t("ma.testLast", { p: mdLast.pts, m: mdLast.max, n: mdLast.note })}</p>` : ""}
       ${all[1] ? `<p class="fine center">🎯 ${t("ma.stats", { a: all[0], b: all[1] })}</p>` : ""}
-      <section class="card">
-        <h2>🧠 ${t("ma.howTitle")}</h2>
-        <p>${t("ma.how")}</p>
-        <table class="ptable demo"><thead><tr><th>${t("ma.qty")}</th><th>${VB} V-Bucks</th></tr></thead>
-          <tbody><tr><td>4</td><td>1200</td></tr><tr class="arrow"><td>: 4 ↓</td><td>: 4 ↓</td></tr><tr><td>1</td><td>300</td></tr>
-          <tr class="arrow"><td>× 3 ↓</td><td>× 3 ↓</td></tr><tr><td>3</td><td><b>900</b></td></tr></tbody></table>
-      </section>`;
+`;
     $("#ma-level").onclick = (e) => { const b = e.target.closest("[data-l]"); if (b) { S.mathe.level = Number(b.dataset.l); save(); render(); } };
   });
 
@@ -1867,7 +1861,7 @@
   route("/mathe/play", () => {
     const lv = S.mathe.level, tasks = MATHE.makeRound(lv);
     let i = 0, cells = 0, right = 0;
-    let st, vals, tries, tip;
+    let st, vals, tries, tip, trickOpen = true; // Trick bei der ersten Aufgabe offen, danach zu (ausser man klappt ihn auf)
     const reset = () => { st = {}; vals = {}; tries = 0; tip = false; };
     reset();
 
@@ -1893,6 +1887,13 @@
         <a class="back" href="#/mathe">← ${t("back")}</a>
         <div class="row"><b>${i + 1} / ${tasks.length}</b><span class="pill">🎯 ${right}</span></div>
         <div class="bar"><div style="width:${Math.round((i / tasks.length) * 100)}%"></div></div>
+        <details class="card ma-trick" ${trickOpen ? "open" : ""}>
+          <summary>🧠 ${t("ma.howTitle")}</summary>
+          <p>${t("ma.how")}</p>
+          <table class="ptable demo"><thead><tr><th>${t("ma.qty")}</th><th>${VB} V-Bucks</th></tr></thead>
+            <tbody><tr><td>4</td><td>1200</td></tr><tr class="arrow"><td>: 4 ↓</td><td>: 4 ↓</td></tr><tr><td>1</td><td>300</td></tr>
+            <tr class="arrow"><td>× 3 ↓</td><td>× 3 ↓</td></tr><tr><td>3</td><td><b>900</b></td></tr></tbody></table>
+        </details>
         <section class="card shop">
           <div class="shop-head"><span class="shop-item">${it.icon}</span>
             <span class="shop-tag">${esc(w.one)}</span></div>
@@ -1913,7 +1914,8 @@
       });
       const first = $$(".pin").find((x) => x.classList.contains("bad")) || $(".pin");
       if (first && !matchMedia("(pointer: coarse)").matches) first.focus();
-      if (finished) $("#ma-next").onclick = () => { i++; reset(); draw(); window.scrollTo(0, 0); };
+      $(".ma-trick").ontoggle = (e) => (trickOpen = e.target.open);
+      if (finished) $("#ma-next").onclick = () => { if (i === 0) trickOpen = false; i++; reset(); draw(); window.scrollTo(0, 0); };
       else {
         $("#ma-check").onclick = check;
         if ($("#ma-tip")) $("#ma-tip").onclick = () => { tip = true; draw(); };

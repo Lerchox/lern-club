@@ -1,5 +1,5 @@
 /* Service Worker: macht die App offline-fähig. Bei Änderungen VERSION erhöhen. */
-const VERSION = "lernclub-v23";
+const VERSION = "lernclub-v24";
 const FILES = [
   "./",
   "index.html",
