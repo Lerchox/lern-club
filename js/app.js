@@ -3062,13 +3062,23 @@
 
   // ---------- Start ----------
   $("#lang-toggle").onclick = () => { S.lang = { de: "en", en: "es", es: "de" }[S.lang] || "de"; save(); render(); };
-  window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#/parents")) parentUnlocked = false; render(); });
+  // Neue Version bereit? Dann beim nächsten Seitenwechsel neu laden (nie mitten im Tippen)
+  let updateReady = false;
+  window.addEventListener("hashchange", () => {
+    if (updateReady) { location.reload(); return; }
+    if (!location.hash.startsWith("#/parents")) parentUnlocked = false; render();
+  });
   render();
 
   // Browser bitten, die Daten dauerhaft zu behalten (nicht automatisch aufräumen)
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController) updateReady = true; });
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      // App kommt aus dem Hintergrund zurück: nach Updates fragen
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+    }).catch(() => {});
   }
 })();
